@@ -1,0 +1,74 @@
+<section class="page-card page-card--wide">
+  <h1>Search &amp; Filter Inventory</h1>
+
+  <!-- Filter controls -->
+  <div class="filters">
+    <!-- Search by item name -->
+    <div>
+      <label>Search by name:</label>
+      <input [(ngModel)]="nameTerm" (input)="applyFilters()" />
+    </div>
+
+    <!-- Category dropdown -->
+    <div>
+      <label>Category:</label>
+      <select [(ngModel)]="selectedCategory" (change)="applyFilters()">
+        <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+      </select>
+    </div>
+
+    <!-- Popular items toggle -->
+    <div class="checkbox">
+      <label>
+        <input
+          type="checkbox"
+          [(ngModel)]="popularOnly"
+          (change)="applyFilters()"
+        />
+        Popular items only
+      </label>
+    </div>
+
+    <!-- Reset all filters -->
+    <button (click)="clearFilters()">Clear filters</button>
+  </div>
+
+  <h2>Results</h2>
+
+  <!-- Results table -->
+  <div class="table-wrapper">
+    <table *ngIf="results.length > 0; else noResults">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Popular</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <!-- Display each item in the results list -->
+        <tr *ngFor="let item of results">
+          <td>{{ item.itemId }}</td>
+          <td>{{ item.name }}</td>
+          <td>{{ item.category }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.price | currency: 'AUD':'symbol' }}</td>
+          <td>{{ item.stockLevel }} / 5</td>
+          <td>{{ item.popular ? 'Yes' : 'No' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Message when no items match the filters -->
+    <ng-template #noResults>
+      <p class="empty-note">No items match the current filters.</p>
+    </ng-template>
+  </div>
+</section>
+
+

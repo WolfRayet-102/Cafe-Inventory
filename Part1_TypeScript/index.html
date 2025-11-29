@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Café Inventory Manager</title>
+
+  <!-- Main stylesheet for layout, colours and responsive behaviour -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <div class="app-container">
+
+    <!-- 
+      Application Header
+      - Gives the user immediate context about what the system is for.
+      - Simple branding and short description support a clean UX experience.
+    -->
+    <header class="app-header">
+      <h1>Café & Bakery Inventory</h1>
+      <p>Manage hot foods and sweet items with simple stock tracking.</p>
+    </header>
+
+    <main class="app-main">
+      
+      <!-- LEFT SIDE: All controls and forms (input-heavy area) -->
+      <section class="left-column">
+
+        <!-- 
+          -------------------------------
+          ITEM ENTRY / FORM SECTION
+          -------------------------------
+          This form collects all required fields for creating or updating
+          an item in the in-memory inventory. Each input has a matching ID
+          so the TypeScript file can access it using document.getElementById().
+        -->
+        <section class="card form-section">
+          <h2>Item details</h2>
+
+          <!-- 
+            novalidate:
+            - Allows us to handle validation ourselves in TypeScript,
+              letting us display custom messages in the messageBox div.
+          -->
+          <form id="itemForm" novalidate>
+
+            <!-- Item ID -->
+            <div class="field-group">
+              <label for="itemIdInput">Item ID<span class="required">*</span></label>
+              <input id="itemIdInput" type="text" placeholder="e.g. HF101" />
+            </div>
+
+            <!-- Item Name -->
+            <div class="field-group">
+              <label for="itemNameInput">Item name<span class="required">*</span></label>
+              <input id="itemNameInput" type="text" placeholder="e.g. Chicken Pie" />
+            </div>
+
+            <!-- Category Dropdown -->
+            <div class="field-group">
+              <label for="categorySelect">Category<span class="required">*</span></label>
+              <select id="categorySelect">
+                <option value="">Select category</option>
+                <option value="Hot Food">Hot Food</option>
+                <option value="Sweet Item">Sweet Item</option>
+                <option value="Beverage">Beverage</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <!-- Quantity + Price (displayed in two columns) -->
+            <div class="field-grid">
+              <div class="field-group">
+                <label for="quantityInput">Quantity<span class="required">*</span></label>
+                <input id="quantityInput" type="number" min="0" step="1" placeholder="0" />
+              </div>
+
+              <div class="field-group">
+                <label for="priceInput">Price ($)<span class="required">*</span></label>
+                <input id="priceInput" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+            </div>
+
+            <!-- Supplier -->
+            <div class="field-group">
+              <label for="supplierInput">Supplier name<span class="required">*</span></label>
+              <input id="supplierInput" type="text" placeholder="e.g. Local Bakery Supplier" />
+            </div>
+
+            <!-- Stock Level + Popular checkbox -->
+            <div class="field-grid">
+
+              <!-- Stock Level Dropdown -->
+              <div class="field-group">
+                <label for="stockLevelSelect">
+                  Stock level (1 = low, 5 = full)<span class="required">*</span>
+                </label>
+                <select id="stockLevelSelect">
+                  <option value="">Select level</option>
+                  <option value="1">1 - Very low</option>
+                  <option value="2">2 - Low</option>
+                  <option value="3">3 - Medium</option>
+                  <option value="4">4 - High</option>
+                  <option value="5">5 - Full</option>
+                </select>
+              </div>
+
+              <!-- Popular Item Checkbox -->
+              <div class="field-group checkbox-group">
+                <label for="popularCheckbox">Popular item?</label>
+                <input id="popularCheckbox" type="checkbox" />
+              </div>
+            </div>
+
+            <!-- Optional comments about the product -->
+            <div class="field-group">
+              <label for="commentInput">Comment</label>
+              <textarea id="commentInput" rows="3" placeholder="Notes, e.g. contains nuts, vegan, etc."></textarea>
+            </div>
+
+            <!-- 
+              Button Row
+              - Each button triggers an event listener inside main.ts
+              - addButton → Creates new item
+              - updateButton → Updates item (searched by name)
+              - deleteButton → Deletes an item (searched by name)
+              - clearButton → Clears all form inputs
+            -->
+            <div class="button-row">
+              <button type="button" id="addButton" class="btn primary">Add item</button>
+              <button type="button" id="updateButton" class="btn">Update by name</button>
+              <button type="button" id="deleteButton" class="btn danger">Delete by name</button>
+              <button type="button" id="clearButton" class="btn ghost">Clear form</button>
+            </div>
+          </form>
+
+          <!-- 
+            MessageBox:
+            - Displays system feedback such as errors, success messages,
+              or form validation results.
+            - Updated dynamically using TypeScript.
+          -->
+          <div
+            id="messageBox"
+            class="message"
+            aria-live="polite"
+            aria-atomic="true"
+          ></div>
+        </section>
+
+        <!-- 
+          -------------------------------
+          SEARCH & FILTER SECTION
+          -------------------------------
+          Allows user to search by name or filter based on popularity.
+          Buttons are connected to TypeScript event listeners.
+        -->
+        <section class="card controls-section">
+          <h2>Find items</h2>
+
+          <!-- Search field -->
+          <div class="field-group">
+            <label for="searchInput">Search by name</label>
+            <div class="search-row">
+              <input id="searchInput" type="text" placeholder="e.g. Brownie" />
+              <button type="button" id="searchButton" class="btn">Search</button>
+            </div>
+          </div>
+
+          <!-- Filter buttons -->
+          <div class="filter-buttons">
+            <button type="button" id="showAllButton" class="btn ghost">Show all items</button>
+            <button type="button" id="showPopularButton" class="btn ghost">Show popular only</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- 
+        RIGHT SIDE: Table listing all inventory items.
+        This is updated entirely from TypeScript using DOM manipulation.
+      -->
+      <section class="right-column card list-section">
+        <h2>Inventory items</h2>
+        <p class="hint">
+          Items are stored in memory only while this page is open.
+        </p>
+
+        <!-- 
+          Table wrapper helps make the table scrollable on smaller screens.
+        -->
+        <div class="table-wrapper">
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Item ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Qty</th>
+                <th>Price ($)</th>
+                <th>Supplier</th>
+                <th>Stock</th>
+                <th>Popular</th>
+                <th>Comment</th>
+              </tr>
+            </thead>
+
+            <tbody id="itemsTableBody">
+              <!-- Rows inserted dynamically via TypeScript -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 
+    Loads the compiled JavaScript from TypeScript (main.ts).
+    This Script handles all logic: add, update, delete, search, UI messages, and table rendering.
+  -->
+  <script src="ts/main.js"></script>
+</body>
+</html>
+

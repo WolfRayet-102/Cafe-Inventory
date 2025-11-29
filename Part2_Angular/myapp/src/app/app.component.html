@@ -1,0 +1,34 @@
+<!-- Main header section for the application -->
+<header class="app-header">
+  <h1>Café &amp; Bakery Inventory (Angular)</h1>
+
+  <!-- Top navigation bar for switching between pages -->
+  <nav class="nav-bar">
+    <!-- Home link (exact match required) -->
+    <a
+      routerLink=""
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Home
+    </a>
+
+    <!-- Navigation links to different features -->
+    <a routerLink="/manage" routerLinkActive="active">Manage items</a>
+    <a routerLink="/search" routerLinkActive="active">Search &amp; filter</a>
+    <a routerLink="/privacy-security" routerLinkActive="active">
+      Privacy &amp; security
+    </a>
+    <a routerLink="/help" routerLinkActive="active">Help</a>
+  </nav>
+</header>
+
+<!-- Main content area where routed components load -->
+<main class="app-main">
+  <router-outlet></router-outlet>
+</main>
+
+<!-- Footer section -->
+<footer class="app-footer">
+  <p>&copy; 2025 Café &amp; Bakery Inventory App. All rights reserved.</p>
+</footer>
